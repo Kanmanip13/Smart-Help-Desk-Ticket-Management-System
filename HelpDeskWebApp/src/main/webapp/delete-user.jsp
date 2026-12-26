@@ -1,4 +1,11 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="com.helpdesk.util.HtmlUtil" %>
+<%
+    String prefillUserId = request.getParameter("userId");
+    if (HtmlUtil.parsePositiveInt(prefillUserId) <= 0) {
+        prefillUserId = "";
+    }
+%>
 
 <!DOCTYPE html>
 <html>
@@ -86,6 +93,8 @@
                 type="number"
                 id="userId"
                 name="userId"
+                min="1"
+                value="<%= HtmlUtil.escape(prefillUserId) %>"
                 placeholder="Enter user ID"
                 required>
 

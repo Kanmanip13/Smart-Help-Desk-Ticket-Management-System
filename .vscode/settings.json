@@ -1,0 +1,12 @@
+
+{
+    "java.project.referencedLibraries": [
+        "HelpDeskWebApp/src/main/webapp/WEB-INF/lib/mysql-connector-j-9.7.0.jar",
+        "C:/Program Files/Apache Software Foundation/Tomcat 11.0/lib/servlet-api.jar",
+        "C:/Program Files/Apache Software Foundation/Tomcat 11.0/lib/jsp-api.jar"
+    ],
+    "java.project.sourcePaths": [
+        "HelpDeskWebApp/src/main/java",
+        "HelpDeskSystem/src"
+    ]
+}

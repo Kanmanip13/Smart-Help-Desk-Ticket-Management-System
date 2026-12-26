@@ -43,17 +43,37 @@ public class CreateTicketServlet extends HttpServlet {
         Login loginUser =
                 (Login) session.getAttribute("loginUser");
 
+        if (!"Admin".equalsIgnoreCase(loginUser.getRole())
+                && !"User".equalsIgnoreCase(loginUser.getRole())) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                    "Access denied: Admin or User role required.");
+            return;
+        }
+
         String title = request.getParameter("title");
         String description = request.getParameter("description");
         String priority = request.getParameter("priority");
         String status = request.getParameter("status");
 
+        if (title == null || title.trim().isEmpty()
+                || description == null || description.trim().isEmpty()
+                || priority == null || priority.trim().isEmpty()) {
+            response.sendRedirect(request.getContextPath() + "/create-ticket.jsp?error=missing");
+            return;
+        }
+
+        // Users always create tickets with initial status "Open"
+        if ("User".equalsIgnoreCase(loginUser.getRole())
+                || status == null || status.trim().isEmpty()) {
+            status = "Open";
+        }
+
         Ticket ticket = new Ticket();
 
-        ticket.setTitle(title);
-        ticket.setDescription(description);
-        ticket.setPriority(priority);
-        ticket.setStatus(status);
+        ticket.setTitle(title.trim());
+        ticket.setDescription(description.trim());
+        ticket.setPriority(priority.trim());
+        ticket.setStatus(status.trim());
 
         // Store the logged-in user's ID as the ticket creator
         ticket.setCreatedBy(loginUser.getUserId());

@@ -21,11 +21,14 @@ public class UserDashboardServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
-        if (session == null ||
-            !"User".equals(session.getAttribute("role"))) {
+        if (session == null || session.getAttribute("loginUser") == null) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            return;
+        }
 
-            response.sendRedirect(
-                    request.getContextPath() + "/login.jsp");
+        String role = (String) session.getAttribute("role");
+        if (!"User".equalsIgnoreCase(role)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied: User role required.");
             return;
         }
 

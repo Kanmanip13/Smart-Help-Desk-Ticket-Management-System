@@ -35,37 +35,37 @@ public class LoginServlet extends HttpServlet {
         Login login = loginService.authenticate(username, password);
 
         if (login != null) {
+            String role = login.getRole() != null ? login.getRole().trim() : "";
 
-            HttpSession session = request.getSession();
+            if (!"Admin".equalsIgnoreCase(role)
+                    && !"Agent".equalsIgnoreCase(role)
+                    && !"User".equalsIgnoreCase(role)) {
+                response.sendRedirect(request.getContextPath() + "/login.jsp?error=role");
+                return;
+            }
+
+            // Never store passwords in the session
+            login.setPassword(null);
+            login.setRole(role);
+
+            // Prevent session fixation by creating a fresh session on login
+            HttpSession oldSession = request.getSession(false);
+            if (oldSession != null) {
+                oldSession.invalidate();
+            }
+            HttpSession session = request.getSession(true);
 
             session.setAttribute("loginUser", login);
             session.setAttribute("userId", login.getUserId());
             session.setAttribute("username", login.getUsername());
-            session.setAttribute("role", login.getRole());
+            session.setAttribute("role", role);
 
-            if ("Admin".equals(login.getRole())) {
-
-                response.sendRedirect(
-                        request.getContextPath()
-                        + "/admin-dashboard.jsp");
-
-            } else if ("Agent".equals(login.getRole())) {
-
-                response.sendRedirect(
-                        request.getContextPath()
-                        + "/agent-dashboard");
-
-            } else if ("User".equals(login.getRole())) {
-
-                response.sendRedirect(
-                        request.getContextPath()
-                        + "/user-dashboard");
-
+            if ("Admin".equalsIgnoreCase(role)) {
+                response.sendRedirect(request.getContextPath() + "/admin-dashboard.jsp");
+            } else if ("Agent".equalsIgnoreCase(role)) {
+                response.sendRedirect(request.getContextPath() + "/agent-dashboard");
             } else {
-
-                response.sendRedirect(
-                        request.getContextPath()
-                        + "/login.jsp?error=role");
+                response.sendRedirect(request.getContextPath() + "/user-dashboard");
             }
 
         } else {

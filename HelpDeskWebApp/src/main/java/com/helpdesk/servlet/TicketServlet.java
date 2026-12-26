@@ -52,16 +52,16 @@ public class TicketServlet extends HttpServlet {
 
         List<Ticket> tickets;
 
-        if ("Admin".equals(loginUser.getRole())) {
+        if ("Admin".equalsIgnoreCase(loginUser.getRole())) {
 
             tickets = ticketService.viewTickets();
 
-        } else if ("Agent".equals(loginUser.getRole())) {
+        } else if ("Agent".equalsIgnoreCase(loginUser.getRole())) {
 
             tickets = ticketService.viewTicketsByUser(
                     loginUser.getUserId());
 
-        } else if ("User".equals(loginUser.getRole())) {
+        } else if ("User".equalsIgnoreCase(loginUser.getRole())) {
 
             tickets = ticketService.viewTicketsCreatedByUser(
                     loginUser.getUserId());

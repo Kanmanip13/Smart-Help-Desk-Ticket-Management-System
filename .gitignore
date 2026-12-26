@@ -37,5 +37,9 @@ target/
 # Local libraries
 *.jar
 
+# Local database credentials
+db.properties
+**/db.properties
+
 # Tomcat
 .metadata/

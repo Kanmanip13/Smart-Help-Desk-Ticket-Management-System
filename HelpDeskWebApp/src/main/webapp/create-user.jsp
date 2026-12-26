@@ -63,6 +63,15 @@
     </p>
 
 
+    <%
+        String error = request.getParameter("error");
+        if ("missing".equals(error)) {
+    %>
+        <div class="content-card"><p class="error">Please fill in all required user fields.</p></div>
+    <% } else if ("invalidrole".equals(error)) { %>
+        <div class="content-card"><p class="error">Please select a valid role (Admin, Agent, or User).</p></div>
+    <% } %>
+
     <!-- ================= FORM ================= -->
 
     <div class="form-card">

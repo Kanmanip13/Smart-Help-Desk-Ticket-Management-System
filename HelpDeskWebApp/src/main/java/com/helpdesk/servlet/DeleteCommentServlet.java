@@ -6,6 +6,7 @@ import com.helpdesk.model.Comment;
 import com.helpdesk.model.Login;
 import com.helpdesk.service.CommentService;
 import com.helpdesk.service.TicketService;
+import com.helpdesk.util.HtmlUtil;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -47,8 +48,11 @@ public class DeleteCommentServlet extends HttpServlet {
         Login loginUser =
                 (Login) session.getAttribute("loginUser");
 
-        int commentId =
-                Integer.parseInt(request.getParameter("commentId"));
+        int commentId = HtmlUtil.parsePositiveInt(request.getParameter("commentId"));
+        if (commentId <= 0) {
+            response.sendRedirect(request.getContextPath() + "/tickets?error=invalidid");
+            return;
+        }
 
         // Get the comment first
         Comment comment =
@@ -67,13 +71,13 @@ public class DeleteCommentServlet extends HttpServlet {
         boolean allowed = false;
 
         // Admin can delete any comment
-        if ("Admin".equals(loginUser.getRole())) {
+        if ("Admin".equalsIgnoreCase(loginUser.getRole())) {
 
             allowed = true;
         }
 
         // Agent can delete comments on assigned tickets
-        else if ("Agent".equals(loginUser.getRole())) {
+        else if ("Agent".equalsIgnoreCase(loginUser.getRole())) {
 
             allowed = ticketService.isTicketAssignedToUser(
                     comment.getTicketId(),
@@ -81,7 +85,7 @@ public class DeleteCommentServlet extends HttpServlet {
         }
 
         // User can delete only their own comments
-        else if ("User".equals(loginUser.getRole())) {
+        else if ("User".equalsIgnoreCase(loginUser.getRole())) {
 
             if (comment.getUserId() == userId) {
                 allowed = true;
@@ -102,6 +106,6 @@ public class DeleteCommentServlet extends HttpServlet {
         commentService.deleteComment(commentId);
 
         response.sendRedirect(
-                request.getContextPath() + "/tickets");
+                request.getContextPath() + "/comments?ticketId=" + comment.getTicketId());
     }
 }

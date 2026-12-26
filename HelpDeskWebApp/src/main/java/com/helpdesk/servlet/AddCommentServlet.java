@@ -8,6 +8,7 @@ import com.helpdesk.model.Login;
 import com.helpdesk.model.Ticket;
 import com.helpdesk.service.CommentService;
 import com.helpdesk.service.TicketService;
+import com.helpdesk.util.HtmlUtil;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -49,24 +50,31 @@ public class AddCommentServlet extends HttpServlet {
         Login loginUser =
                 (Login) session.getAttribute("loginUser");
 
-        int ticketId =
-                Integer.parseInt(request.getParameter("ticketId"));
+        int ticketId = HtmlUtil.parsePositiveInt(request.getParameter("ticketId"));
+        if (ticketId <= 0) {
+            response.sendRedirect(request.getContextPath() + "/add-comment.jsp?error=invalidid");
+            return;
+        }
 
-        String commentText =
-                request.getParameter("commentText");
+        String commentText = request.getParameter("commentText");
+        if (commentText == null || commentText.trim().isEmpty()) {
+            response.sendRedirect(request.getContextPath() + "/add-comment.jsp?ticketId=" + ticketId + "&error=empty");
+            return;
+        }
+        commentText = commentText.trim();
 
         int userId = loginUser.getUserId();
 
         boolean allowed = false;
 
         // Admin can comment on any ticket
-        if ("Admin".equals(loginUser.getRole())) {
+        if ("Admin".equalsIgnoreCase(loginUser.getRole())) {
 
             allowed = true;
         }
 
         // Agent can comment only on assigned tickets
-        else if ("Agent".equals(loginUser.getRole())) {
+        else if ("Agent".equalsIgnoreCase(loginUser.getRole())) {
 
             allowed = ticketService.isTicketAssignedToUser(
                     ticketId,
@@ -74,7 +82,7 @@ public class AddCommentServlet extends HttpServlet {
         }
 
         // User can comment only on tickets created by them
-        else if ("User".equals(loginUser.getRole())) {
+        else if ("User".equalsIgnoreCase(loginUser.getRole())) {
 
             List<Ticket> tickets =
                     ticketService.viewTicketsCreatedByUser(userId);

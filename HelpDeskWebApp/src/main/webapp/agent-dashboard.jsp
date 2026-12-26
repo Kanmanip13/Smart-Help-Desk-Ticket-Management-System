@@ -1,14 +1,34 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.List" %>
 <%@ page import="com.helpdesk.model.Login" %>
+<%@ page import="com.helpdesk.model.Ticket" %>
+<%@ page import="com.helpdesk.service.TicketService" %>
+<%@ page import="com.helpdesk.util.HtmlUtil" %>
 
 <%
     Login loginUser = (Login) session.getAttribute("loginUser");
 
     if (loginUser == null ||
-        !"Agent".equals(loginUser.getRole())) {
+        !"Agent".equalsIgnoreCase(loginUser.getRole())) {
 
         response.sendRedirect("login.jsp");
         return;
+    }
+
+    TicketService ticketService = new TicketService();
+    List<Ticket> assignedTickets = ticketService.viewTicketsByUser(loginUser.getUserId());
+    int totalAssigned = assignedTickets.size();
+    int openAssigned = 0;
+    int progressAssigned = 0;
+    int resolvedAssigned = 0;
+    for (Ticket t : assignedTickets) {
+        if ("Open".equalsIgnoreCase(t.getStatus())) {
+            openAssigned++;
+        } else if ("In Progress".equalsIgnoreCase(t.getStatus())) {
+            progressAssigned++;
+        } else if ("Resolved".equalsIgnoreCase(t.getStatus()) || "Closed".equalsIgnoreCase(t.getStatus())) {
+            resolvedAssigned++;
+        }
     }
 %>
 
@@ -71,7 +91,7 @@
 
     <p class="page-subtitle">
         Welcome back,
-        <strong><%= loginUser.getUsername() %></strong> 👋
+        <strong><%= HtmlUtil.escape(loginUser.getUsername()) %></strong> 👋
     </p>
 
 
@@ -79,55 +99,24 @@
 
     <div class="dashboard-cards">
 
-        <!-- My Tickets -->
-
         <div class="dashboard-card">
-
-            <h3>My Tickets</h3>
-
-            <div class="number">
-                🎫
-            </div>
-
+            <h3>Assigned Tickets</h3>
+            <div class="number"><%= totalAssigned %></div>
         </div>
 
-
-        <!-- Ticket Status -->
-
         <div class="dashboard-card">
-
-            <h3>Ticket Status</h3>
-
-            <div class="number">
-                ✓
-            </div>
-
+            <h3>Open</h3>
+            <div class="number"><%= openAssigned %></div>
         </div>
 
-
-        <!-- Comments -->
-
         <div class="dashboard-card">
-
-            <h3>Comments</h3>
-
-            <div class="number">
-                💬
-            </div>
-
+            <h3>In Progress</h3>
+            <div class="number"><%= progressAssigned %></div>
         </div>
 
-
-        <!-- Role -->
-
         <div class="dashboard-card">
-
-            <h3>Role</h3>
-
-            <div class="number">
-                Agent
-            </div>
-
+            <h3>Resolved / Closed</h3>
+            <div class="number"><%= resolvedAssigned %></div>
         </div>
 
     </div>

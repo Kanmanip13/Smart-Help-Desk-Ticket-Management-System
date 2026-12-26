@@ -2,8 +2,10 @@
 
 <%@ page import="java.util.List" %>
 <%@ page import="com.helpdesk.model.User" %>
+<%@ page import="com.helpdesk.util.HtmlUtil" %>
 
 <%
+    @SuppressWarnings("unchecked")
     List<User> users = (List<User>) request.getAttribute("users");
 %>
 
@@ -70,6 +72,15 @@
         View and manage users registered in the Smart Help Desk system.
     </p>
 
+
+    <%
+        String error = request.getParameter("error");
+        if ("invalidid".equals(error)) {
+    %>
+        <div class="content-card"><p class="error">Invalid user ID.</p></div>
+    <% } else if ("invalidrole".equals(error)) { %>
+        <div class="content-card"><p class="error">Please select a valid role (Admin, Agent, or User).</p></div>
+    <% } %>
 
     <!-- ================= ACTION ================= -->
 
@@ -140,15 +151,15 @@
                     </td>
 
                     <td>
-                        <%= user.getName() %>
+                        <%= HtmlUtil.escape(user.getName()) %>
                     </td>
 
                     <td>
-                        <%= user.getEmail() %>
+                        <%= HtmlUtil.escape(user.getEmail()) %>
                     </td>
 
                     <td>
-                        <%= user.getRole() %>
+                        <%= HtmlUtil.escape(user.getRole()) %>
                     </td>
 
                     <td>

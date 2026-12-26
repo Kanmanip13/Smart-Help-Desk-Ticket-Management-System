@@ -1,61 +1,61 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="com.helpdesk.util.HtmlUtil" %>
+
+<%
+    String prefillArticleId = request.getParameter("articleId");
+    if (HtmlUtil.parsePositiveInt(prefillArticleId) <= 0) {
+        prefillArticleId = "";
+    }
+%>
+
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Update Article</title>
-
+    <title>Smart Help Desk - Update Article</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
-<div class="container">
+<div class="navbar">
+    <div class="logo">Smart Help Desk</div>
+    <div class="nav-links">
+        <a href="admin-dashboard.jsp">Dashboard</a>
+        <a href="tickets">Tickets</a>
+        <a href="users">Users</a>
+        <a href="articles">Knowledge Base</a>
+        <a href="logout">Logout</a>
+    </div>
+</div>
 
-    <h1>Smart Help Desk</h1>
+<div class="main-content">
+    <h1 class="page-title">Update Knowledge Base Article</h1>
+    <p class="page-subtitle">Edit an existing support article.</p>
 
-    <h2>Update Knowledge Base Article</h2>
+    <% if ("missing".equals(request.getParameter("error"))) { %>
+        <div class="content-card"><p class="error">Please fill in all article fields.</p></div>
+    <% } %>
 
-    <form action="update-article" method="post">
+    <div class="form-card">
+        <form action="update-article" method="post">
+            <label for="articleId">Article ID</label>
+            <input type="number" id="articleId" name="articleId" min="1"
+                   value="<%= HtmlUtil.escape(prefillArticleId) %>"
+                   placeholder="Enter article ID" required>
 
-        <label>Article ID:</label>
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" placeholder="Enter new title" required>
 
-        <input type="number"
-               name="articleId"
-               placeholder="Enter article ID"
-               required>
+            <label for="content">Content</label>
+            <textarea id="content" name="content" placeholder="Enter new content" required></textarea>
 
-        <label>Title:</label>
+            <label for="category">Category</label>
+            <input type="text" id="category" name="category" placeholder="Enter category" required>
 
-        <input type="text"
-               name="title"
-               placeholder="Enter new title"
-               required>
-
-        <label>Content:</label>
-
-        <textarea name="content"
-                  placeholder="Enter new content"
-                  required></textarea>
-
-        <label>Category:</label>
-
-        <input type="text"
-               name="category"
-               placeholder="Enter category"
-               required>
-
-        <button type="submit">
-            Update Article
-        </button>
-
-    </form>
-
-    <br>
-
-    <a href="articles">
-        Back to Knowledge Base
-    </a>
-
+            <button type="submit" class="btn">Update Article</button>
+            <a href="articles" class="btn">Back to Knowledge Base</a>
+        </form>
+    </div>
 </div>
 
 </body>

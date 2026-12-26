@@ -4,6 +4,7 @@
 <%@ page import="com.helpdesk.service.TicketService" %>
 <%@ page import="com.helpdesk.service.UserService" %>
 <%@ page import="com.helpdesk.service.CommentService" %>
+<%@ page import="com.helpdesk.util.HtmlUtil" %>
 
 <%
     Login loginUser = (Login) session.getAttribute("loginUser");
@@ -31,6 +32,9 @@
 
     int resolvedTickets =
             ticketService.getTicketsByStatus("Resolved");
+
+    int closedTickets =
+            ticketService.getTicketsByStatus("Closed");
 %>
 
 <!DOCTYPE html>
@@ -93,7 +97,7 @@
     <p class="page-subtitle">
 
         Welcome back,
-        <strong><%= loginUser.getUsername() %></strong>
+        <strong><%= HtmlUtil.escape(loginUser.getUsername()) %></strong>
         👋
 
     </p>
@@ -188,6 +192,21 @@
 
             <div class="number">
                 <%= resolvedTickets %>
+            </div>
+
+        </div>
+
+
+        <!-- Closed -->
+
+        <div class="dashboard-card">
+
+            <h3>
+                Closed Tickets
+            </h3>
+
+            <div class="number">
+                <%= closedTickets %>
             </div>
 
         </div>
@@ -353,7 +372,7 @@
         <p class="page-subtitle">
 
             You are logged in as
-            <strong><%= loginUser.getUsername() %></strong>.
+            <strong><%= HtmlUtil.escape(loginUser.getUsername()) %></strong>.
 
         </p>
 

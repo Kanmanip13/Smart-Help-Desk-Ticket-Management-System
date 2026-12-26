@@ -1,0 +1,5 @@
+# Copy this file to db.properties and fill in your local MySQL credentials.
+# Do NOT commit db.properties (it is listed in .gitignore).
+db.url=jdbc:mysql://localhost:3306/helpdesk_db
+db.user=root
+db.password=

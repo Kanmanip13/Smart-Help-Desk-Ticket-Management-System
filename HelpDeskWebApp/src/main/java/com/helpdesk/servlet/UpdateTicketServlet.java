@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import com.helpdesk.model.Login;
 import com.helpdesk.service.TicketService;
+import com.helpdesk.util.HtmlUtil;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -43,21 +44,24 @@ public class UpdateTicketServlet extends HttpServlet {
         Login loginUser =
                 (Login) session.getAttribute("loginUser");
 
-        int ticketId =
-                Integer.parseInt(request.getParameter("ticketId"));
+        int ticketId = HtmlUtil.parsePositiveInt(request.getParameter("ticketId"));
+        String status = request.getParameter("status");
 
-        String status =
-                request.getParameter("status");
+        if (ticketId <= 0 || status == null || status.trim().isEmpty()) {
+            response.sendRedirect(request.getContextPath() + "/tickets?error=invalidid");
+            return;
+        }
+        status = status.trim();
 
         // Admin can update any ticket
-        if ("Admin".equals(loginUser.getRole())) {
+        if ("Admin".equalsIgnoreCase(loginUser.getRole())) {
 
             ticketService.updateTicketStatus(ticketId, status);
 
         }
 
         // Agent can update only assigned tickets
-        else if ("Agent".equals(loginUser.getRole())) {
+        else if ("Agent".equalsIgnoreCase(loginUser.getRole())) {
 
             boolean assigned =
                     ticketService.isTicketAssignedToUser(
@@ -82,9 +86,9 @@ public class UpdateTicketServlet extends HttpServlet {
         // User cannot update ticket status
         else {
 
-            response.sendRedirect(
-                    request.getContextPath()
-                    + "/login.jsp");
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Access denied: Admin or Agent role required.");
             return;
         }
 

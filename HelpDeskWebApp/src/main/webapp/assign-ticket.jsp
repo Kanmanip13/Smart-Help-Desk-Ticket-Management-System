@@ -2,10 +2,16 @@
 
 <%@ page import="java.util.List" %>
 <%@ page import="com.helpdesk.model.User" %>
+<%@ page import="com.helpdesk.util.HtmlUtil" %>
 
 <%
+    @SuppressWarnings("unchecked")
     List<User> agents =
         (List<User>) request.getAttribute("agents");
+    String prefillTicketId = request.getParameter("ticketId");
+    if (HtmlUtil.parsePositiveInt(prefillTicketId) <= 0) {
+        prefillTicketId = "";
+    }
 %>
 
 <!DOCTYPE html>
@@ -72,6 +78,10 @@
     </p>
 
 
+    <% if ("invalidid".equals(request.getParameter("error"))) { %>
+        <div class="content-card"><p class="error">Please provide a valid Ticket ID and Agent.</p></div>
+    <% } %>
+
     <!-- ================= FORM ================= -->
 
     <div class="form-card">
@@ -89,6 +99,8 @@
                 type="number"
                 id="ticketId"
                 name="ticketId"
+                min="1"
+                value="<%= HtmlUtil.escape(prefillTicketId) %>"
                 placeholder="Enter Ticket ID"
                 required>
 
@@ -116,7 +128,7 @@
                 %>
 
                 <option value="<%= agent.getUserId() %>">
-                    <%= agent.getName() %>
+                    <%= HtmlUtil.escape(agent.getName()) %>
                 </option>
 
                 <%

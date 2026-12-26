@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import com.helpdesk.model.Login;
 import com.helpdesk.service.TicketService;
+import com.helpdesk.util.HtmlUtil;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -43,15 +44,19 @@ public class DeleteTicketServlet extends HttpServlet {
                 (Login) session.getAttribute("loginUser");
 
         // Only Admin can delete tickets
-        if (!"Admin".equals(loginUser.getRole())) {
+        if (!"Admin".equalsIgnoreCase(loginUser.getRole())) {
 
-            response.sendRedirect(
-                    request.getContextPath() + "/login.jsp");
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Access denied: Admin role required.");
             return;
         }
 
-        int ticketId =
-                Integer.parseInt(request.getParameter("ticketId"));
+        int ticketId = HtmlUtil.parsePositiveInt(request.getParameter("ticketId"));
+        if (ticketId <= 0) {
+            response.sendRedirect(request.getContextPath() + "/tickets?error=invalidid");
+            return;
+        }
 
         ticketService.deleteTicket(ticketId);
 

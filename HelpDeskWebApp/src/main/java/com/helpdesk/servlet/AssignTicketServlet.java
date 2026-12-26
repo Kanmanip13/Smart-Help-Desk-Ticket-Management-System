@@ -8,6 +8,7 @@ import com.helpdesk.model.Login;
 import com.helpdesk.model.User;
 import com.helpdesk.service.TicketService;
 import com.helpdesk.service.UserService;
+import com.helpdesk.util.HtmlUtil;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -54,8 +55,9 @@ public class AssignTicketServlet extends HttpServlet {
         // Only Admin can assign tickets
         if (!"Admin".equalsIgnoreCase(loginUser.getRole())) {
 
-            response.sendRedirect(
-                    request.getContextPath() + "/login.jsp");
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Access denied: Admin role required.");
 
             return;
         }
@@ -124,54 +126,25 @@ public class AssignTicketServlet extends HttpServlet {
         // Only Admin can assign
         if (!"Admin".equalsIgnoreCase(loginUser.getRole())) {
 
-            response.sendRedirect(
-                    request.getContextPath() + "/login.jsp");
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Access denied: Admin role required.");
 
             return;
         }
 
-        String ticketIdParameter =
-                request.getParameter("ticketId");
+        int ticketId = HtmlUtil.parsePositiveInt(request.getParameter("ticketId"));
+        int assignedTo = HtmlUtil.parsePositiveInt(request.getParameter("assignedTo"));
 
-        String assignedToParameter =
-                request.getParameter("assignedTo");
-
-        if (ticketIdParameter == null ||
-            assignedToParameter == null ||
-            ticketIdParameter.trim().isEmpty() ||
-            assignedToParameter.trim().isEmpty()) {
-
-            response.sendRedirect(
-                    request.getContextPath() + "/assign-ticket");
-
+        if (ticketId <= 0 || assignedTo <= 0) {
+            response.sendRedirect(request.getContextPath() + "/assign-ticket?error=invalidid");
             return;
         }
 
-        try {
+        ticketService.assignTicket(ticketId, assignedTo);
 
-            int ticketId =
-                    Integer.parseInt(ticketIdParameter);
+        System.out.println("Ticket " + ticketId + " assigned to Agent " + assignedTo);
 
-            int assignedTo =
-                    Integer.parseInt(assignedToParameter);
-
-            ticketService.assignTicket(
-                    ticketId,
-                    assignedTo);
-
-            System.out.println(
-                    "Ticket " + ticketId
-                    + " assigned to Agent " + assignedTo);
-
-            response.sendRedirect(
-                    request.getContextPath() + "/tickets");
-
-        } catch (NumberFormatException e) {
-
-            e.printStackTrace();
-
-            response.sendRedirect(
-                    request.getContextPath() + "/assign-ticket");
-        }
+        response.sendRedirect(request.getContextPath() + "/tickets");
     }
 }

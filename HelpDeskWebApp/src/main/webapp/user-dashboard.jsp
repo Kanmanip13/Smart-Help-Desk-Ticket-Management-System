@@ -1,14 +1,34 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.List" %>
 <%@ page import="com.helpdesk.model.Login" %>
+<%@ page import="com.helpdesk.model.Ticket" %>
+<%@ page import="com.helpdesk.service.TicketService" %>
+<%@ page import="com.helpdesk.util.HtmlUtil" %>
 
 <%
     Login loginUser = (Login) session.getAttribute("loginUser");
 
     if (loginUser == null ||
-        !"User".equals(loginUser.getRole())) {
+        !"User".equalsIgnoreCase(loginUser.getRole())) {
 
         response.sendRedirect("login.jsp");
         return;
+    }
+
+    TicketService ticketService = new TicketService();
+    List<Ticket> myTickets = ticketService.viewTicketsCreatedByUser(loginUser.getUserId());
+    int totalMine = myTickets.size();
+    int openMine = 0;
+    int progressMine = 0;
+    int resolvedMine = 0;
+    for (Ticket t : myTickets) {
+        if ("Open".equalsIgnoreCase(t.getStatus())) {
+            openMine++;
+        } else if ("In Progress".equalsIgnoreCase(t.getStatus())) {
+            progressMine++;
+        } else if ("Resolved".equalsIgnoreCase(t.getStatus()) || "Closed".equalsIgnoreCase(t.getStatus())) {
+            resolvedMine++;
+        }
     }
 %>
 
@@ -75,7 +95,7 @@
 
     <p class="page-subtitle">
         Welcome back,
-        <strong><%= loginUser.getUsername() %></strong> 👋
+        <strong><%= HtmlUtil.escape(loginUser.getUsername()) %></strong> 👋
     </p>
 
 
@@ -83,55 +103,24 @@
 
     <div class="dashboard-cards">
 
-        <!-- Create Ticket -->
-
         <div class="dashboard-card">
-
-            <h3>Create Ticket</h3>
-
-            <div class="number">
-                🎫
-            </div>
-
-        </div>
-
-
-        <!-- My Tickets -->
-
-        <div class="dashboard-card">
-
             <h3>My Tickets</h3>
-
-            <div class="number">
-                📋
-            </div>
-
+            <div class="number"><%= totalMine %></div>
         </div>
 
-
-        <!-- Comments -->
-
         <div class="dashboard-card">
-
-            <h3>Comments</h3>
-
-            <div class="number">
-                💬
-            </div>
-
+            <h3>Open</h3>
+            <div class="number"><%= openMine %></div>
         </div>
 
-
-        <!-- Role -->
+        <div class="dashboard-card">
+            <h3>In Progress</h3>
+            <div class="number"><%= progressMine %></div>
+        </div>
 
         <div class="dashboard-card">
-
-            <h3>Role</h3>
-
-            <div class="number">
-                User
-            </div>
-
+            <h3>Resolved / Closed</h3>
+            <div class="number"><%= resolvedMine %></div>
         </div>
 
     </div>
