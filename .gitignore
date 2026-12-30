@@ -43,3 +43,5 @@ db.properties
 
 # Tomcat
 .metadata/
+# Local VS Code settings
+.vscode/settings.json
